@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Démo — CRM Pipeline & Visuels Publicitaires</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --bg: #0a0a0a;
+  --card: #141414;
+  --card-hover: #1a1a1a;
+  --border: rgba(255,255,255,0.06);
+  --text: #f0f0f0;
+  --muted: #888;
+  --dim: #555;
+  --accent: #ff4d1c;
+  --blue: #2563eb;
+  --green: #22c55e;
+  --yellow: #fbbf24;
+  --purple: #a78bfa;
+  --radius: 12px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* Bandeau */
+.banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--accent); color: white; text-align: center;
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  padding: 6px; font-weight: 600;
+}
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+
+/* Header */
+.page-header {
+  padding: 80px 0 40px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.page-header h1 {
+  font-family: 'Outfit', sans-serif; font-size: 2.2rem;
+  font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.5rem;
+}
+.page-header h1 span { color: var(--accent); }
+.page-header p { color: var(--muted); font-size: 0.95rem; max-width: 500px; margin: 0 auto; }
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  color: var(--dim); text-decoration: none; margin-top: 1.5rem;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--accent); }
+
+/* Sections */
+section { padding: 60px 0; }
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+  letter-spacing: 0.15em; text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+.section-title {
+  font-family: 'Outfit', sans-serif; font-size: 1.6rem;
+  font-weight: 800; margin-bottom: 0.5rem;
+}
+.section-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; max-width: 600px; }
+
+/* ===== CRM PIPELINE ===== */
+.pipeline-wrapper {
+  overflow-x: auto; padding-bottom: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(5, 220px);
+  gap: 12px;
+  min-width: 1120px;
+}
+.pipeline-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  min-height: 400px;
+}
+.col-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem; padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.col-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem; font-weight: 700;
+}
+.col-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--dim);
+  background: rgba(255,255,255,0.04);
+  padding: 2px 8px; border-radius: 4px;
+}
+.col-dot {
+  width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; display: inline-block;
+}
+.dot-gray { background: #555; }
+.dot-blue { background: var(--blue); }
+.dot-yellow { background: var(--yellow); }
+.dot-green { background: var(--green); }
+.dot-purple { background: var(--purple); }
+
+.lead-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem;
+  margin-bottom: 8px;
+  cursor: grab;
+  transition: all 0.2s;
+}
+.lead-card:hover {
+  border-color: rgba(255,77,28,0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255,77,28,0.06);
+}
+.lead-card.dragging { opacity: 0.5; }
+.lead-name { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; }
+.lead-detail { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.4rem; }
+.lead-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; display: inline-block;
+}
+.tag-urgent { background: rgba(239,68,68,0.1); color: #ef4444; }
+.tag-devis { background: rgba(251,191,36,0.1); color: var(--yellow); }
+.tag-ok { background: rgba(34,197,94,0.1); color: var(--green); }
+.tag-new { background: rgba(37,99,235,0.1); color: var(--blue); }
+.lead-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; color: var(--text); font-weight: 600;
+  margin-top: 0.4rem;
+}
+
+/* ===== VISUELS PUB ===== */
+.visuels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1.5rem;
+}
+.visuel-card {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+}
+.visuel-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+}
+.visuel-preview {
+  aspect-ratio: 1 / 1;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  text-align: center; padding: 2.5rem;
+  position: relative; overflow: hidden;
+}
+
+/* Visuel 1 : Urgence */
+.v1 {
+  background: linear-gradient(135deg, #1e3a5f 0%, #0f1b2d 100%);
+}
+.v1-badge {
+  background: #ef4444; color: white; padding: 6px 16px;
+  border-radius: 50px; font-family: 'Outfit', sans-serif;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 1.5rem;
+  animation: pulseBadge 2s infinite;
+}
+@keyframes pulseBadge { 0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)} 50%{box-shadow:0 0 0 8px rgba(239,68,68,0)} }
+.v1 h2 {
+  font-family: 'Outfit', sans-serif; font-size: 1.8rem;
+  font-weight: 800; color: white; line-height: 1.1; margin-bottom: 0.8rem;
+}
+.v1 h2 span { color: var(--yellow); }
+.v1 p { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 1.5rem; }
+.v1-cta {
+  background: var(--blue); color: white; padding: 10px 24px;
+  border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+  text-decoration: none; display: inline-block;
+}
+
+/* Visuel 2 : Promo */
+.v2 {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+}
+.v2 h2 {
+  font-family: 'Outfit', sans-serif; font-size: 1.6rem;
+  font-weight: 800; color: #1a202c; line-height: 1.15; margin-bottom: 0.5rem;
+}
+.v2-price {
+  font-family: 'Outfit', sans-serif; font-size: 3rem;
+  font-weight: 800; color: #1a202c; line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.v2-price span { font-size: 1.2rem; vertical-align: top; }
+.v2 p { color: #78350f; font-size: 0.82rem; margin-bottom: 1.2rem; }
+.v2-cta {
+  background: #1a202c; color: white; padding: 10px 24px;
+  border-radius: 8px; font-weight: 700; font-size: 0.85rem;
+  text-decoration: none; display: inline-block;
+}
+
+/* Visuel 3 : Témoignage */
+.v3 {
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+.v3-stars { font-size: 1.5rem; color: #fbbf24; margin-bottom: 1rem; }
+.v3 blockquote {
+  font-family: 'Outfit', sans-serif; font-size: 1.1rem;
+  font-weight: 600; color: #1a202c; line-height: 1.4;
+  font-style: italic; margin-bottom: 1rem;
+  max-width: 280px;
+}
+.v3-author { color: #64748b; font-size: 0.82rem; font-weight: 600; margin-bottom: 1rem; }
+.v3-logo {
+  font-family: 'Outfit', sans-serif; font-size: 0.9rem;
+  font-weight: 800; color: var(--blue);
+}
+
+.visuel-label {
+  background: var(--card); padding: 0.8rem 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--muted);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.visuel-format { color: var(--dim); }
+
+/* Footer */
+footer {
+  text-align: center; padding: 2rem 0;
+  font-size: 0.75rem; color: var(--dim);
+  border-top: 1px solid var(--border);
+}
+footer a { color: var(--accent); text-decoration: none; }
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(25px); transition: all 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 768px) {
+  .container { padding: 0 1rem; }
+  .page-header { padding: 70px 0 30px; }
+  .page-header h1 { font-size: 1.6rem; }
+  .visuels-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="banner">&#9888;&#65039; Fichiers factices créés par Emilien Bonnefous à des fins d'entraînement — non commercialisés</div>
+
+<div class="container">
+
+  <div class="page-header">
+    <h1>CRM Pipeline &amp; <span>Visuels Pub</span></h1>
+    <p>Démos fonctionnelles construites pour m'entraîner aux workflows d'agence et de conseil IA.</p>
+    <a href="index.html" class="back-link">← Retour au CV</a>
+  </div>
+
+  <!-- ===== CRM PIPELINE ===== -->
+  <section>
+    <div class="section-label reveal">01 — CRM Pipeline</div>
+    <div class="section-title reveal">Pipeline commercial — Durand Plomberie</div>
+    <div class="section-desc reveal">Suivi des prospects et clients sur une semaine type. Les cartes sont déplaçables par glisser-déposer.</div>
+
+    <div class="pipeline-wrapper reveal">
+      <div class="pipeline" id="pipeline">
+
+        <!-- Prospect -->
+        <div class="pipeline-col" data-stage="prospect" ondragover="event.preventDefault()" ondrop="drop(event)">
+          <div class="col-header">
+            <div class="col-title"><span class="col-dot dot-gray"></span>Prospect</div>
+            <div class="col-count">3</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead1">
+            <div class="lead-name">Mme Lefevre</div>
+            <div class="lead-detail">Demande via site web · 06/04</div>
+            <div class="lead-detail">Rénovation salle de bain complète</div>
+            <span class="lead-tag tag-new">NOUVEAU</span>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead2">
+            <div class="lead-name">M. Chen</div>
+            <div class="lead-detail">Recommandation client · 07/04</div>
+            <div class="lead-detail">Installation chauffe-eau thermodynamique</div>
+            <span class="lead-tag tag-new">NOUVEAU</span>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead3">
+            <div class="lead-name">Copro Sedaine</div>
+            <div class="lead-detail">Appel entrant · 08/04</div>
+            <div class="lead-detail">Diagnostic colonne générale</div>
+            <span class="lead-tag tag-urgent">URGENT</span>
+          </div>
+        </div>
+
+        <!-- Contacté -->
+        <div class="pipeline-col" data-stage="contacted" ondragover="event.preventDefault()" ondrop="drop(event)">
+          <div class="col-header">
+            <div class="col-title"><span class="col-dot dot-blue"></span>Contacté</div>
+            <div class="col-count">2</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead4">
+            <div class="lead-name">M. Garcia</div>
+            <div class="lead-detail">Rappelé le 07/04 · RDV fixé</div>
+            <div class="lead-detail">Fuite sous évier cuisine</div>
+            <span class="lead-tag tag-devis">DEVIS EN COURS</span>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead5">
+            <div class="lead-name">Mme Bernard</div>
+            <div class="lead-detail">Rappelée le 08/04</div>
+            <div class="lead-detail">Détartrage chaudière annuel</div>
+            <span class="lead-tag tag-ok">QUALIFIÉ</span>
+            <div class="lead-amount">120 € HT</div>
+          </div>
+        </div>
+
+        <!-- Devis envoyé -->
+        <div class="pipeline-col" data-stage="quote" ondragover="event.preventDefault()" ondrop="drop(event)">
+          <div class="col-header">
+            <div class="col-title"><span class="col-dot dot-yellow"></span>Devis envoyé</div>
+            <div class="col-count">2</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead6">
+            <div class="lead-name">M. Dubois</div>
+            <div class="lead-detail">Devis envoyé 05/04 · Relance 09/04</div>
+            <div class="lead-detail">Remplacement robinetterie complète</div>
+            <span class="lead-tag tag-devis">EN ATTENTE</span>
+            <div class="lead-amount">380 € HT</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead7">
+            <div class="lead-name">Mme Moreau</div>
+            <div class="lead-detail">Devis envoyé 07/04</div>
+            <div class="lead-detail">Rénovation SDB — pose douche italienne</div>
+            <span class="lead-tag tag-devis">EN ATTENTE</span>
+            <div class="lead-amount">2 800 € HT</div>
+          </div>
+        </div>
+
+        <!-- Signé -->
+        <div class="pipeline-col" data-stage="signed" ondragover="event.preventDefault()" ondrop="drop(event)">
+          <div class="col-header">
+            <div class="col-title"><span class="col-dot dot-green"></span>Signé</div>
+            <div class="col-count">2</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead8">
+            <div class="lead-name">M. Martin</div>
+            <div class="lead-detail">Signé le 06/04 · Intervention 07/04</div>
+            <div class="lead-detail">Fuite robinet cuisine — urgent</div>
+            <span class="lead-tag tag-ok">TRAITÉ</span>
+            <div class="lead-amount">103 € HT</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead9">
+            <div class="lead-name">M. Petit</div>
+            <div class="lead-detail">Signé le 07/04 · Intervention 08/04</div>
+            <div class="lead-detail">Remplacement joints WC</div>
+            <span class="lead-tag tag-ok">TRAITÉ</span>
+            <div class="lead-amount">77 € HT</div>
+          </div>
+        </div>
+
+        <!-- Facturé -->
+        <div class="pipeline-col" data-stage="invoiced" ondragover="event.preventDefault()" ondrop="drop(event)">
+          <div class="col-header">
+            <div class="col-title"><span class="col-dot dot-purple"></span>Facturé</div>
+            <div class="col-count">1</div>
+          </div>
+          <div class="lead-card" draggable="true" ondragstart="drag(event)" id="lead10">
+            <div class="lead-name">Mme Simon</div>
+            <div class="lead-detail">Facturé le 09/04 · Payé CB</div>
+            <div class="lead-detail">Débouchage canalisation cuisine</div>
+            <span class="lead-tag tag-ok">PAYÉ</span>
+            <div class="lead-amount">144 € TTC</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== VISUELS PUB ===== -->
+  <section>
+    <div class="section-label reveal">02 — Visuels publicitaires</div>
+    <div class="section-title reveal">Créations pour réseaux sociaux</div>
+    <div class="section-desc reveal">Visuels conçus pour Instagram et LinkedIn de Durand Plomberie. Design, copywriting et mise en page réalisés avec des outils IA.</div>
+
+    <div class="visuels-grid">
+
+      <!-- Visuel 1 : Urgence -->
+      <div class="visuel-card reveal">
+        <div class="visuel-preview v1">
+          <div class="v1-badge">&#128680; Urgence 24h</div>
+          <h2>Fuite d'eau ?<br>On arrive en <span>30 min</span>.</h2>
+          <p>Paris &amp; banlieue · 7j/7 · Devis gratuit</p>
+          <span class="v1-cta">Appeler maintenant</span>
+        </div>
+        <div class="visuel-label">
+          <span>Story Instagram — Urgence</span>
+          <span class="visuel-format">1080×1920</span>
+        </div>
+      </div>
+
+      <!-- Visuel 2 : Promo -->
+      <div class="visuel-card reveal">
+        <div class="visuel-preview v2">
+          <h2>Détartrage<br>chaudière</h2>
+          <div class="v2-price"><span>à partir de </span>89<span>€</span></div>
+          <p>Entretien annuel obligatoire · Certificat fourni</p>
+          <span class="v2-cta">Prendre rendez-vous</span>
+        </div>
+        <div class="visuel-label">
+          <span>Post LinkedIn — Promo</span>
+          <span class="visuel-format">1200×1200</span>
+        </div>
+      </div>
+
+      <!-- Visuel 3 : Témoignage -->
+      <div class="visuel-card reveal">
+        <div class="visuel-preview v3">
+          <div class="v3-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <blockquote>"Jean-Marc est venu un dimanche soir en 30 minutes. Impeccable."</blockquote>
+          <div class="v3-author">Sophie M. — Paris 11e</div>
+          <div class="v3-logo">Durand Plomberie</div>
+        </div>
+        <div class="visuel-label">
+          <span>Post Instagram — Avis client</span>
+          <span class="visuel-format">1080×1080</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p>Fichiers factices créés par <a href="index.html">Emilien Bonnefous</a> pour démonstration · 2026</p>
+  </footer>
+
+</div>
+
+<script>
+// Drag & drop
+function drag(e) {
+  e.dataTransfer.setData('text/plain', e.target.id);
+  e.target.classList.add('dragging');
+}
+function drop(e) {
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  const card = document.getElementById(id);
+  card.classList.remove('dragging');
+  const col = e.target.closest('.pipeline-col');
+  if (col) col.appendChild(card);
+  updateCounts();
+}
+function updateCounts() {
+  document.querySelectorAll('.pipeline-col').forEach(col => {
+    const count = col.querySelectorAll('.lead-card').length;
+    col.querySelector('.col-count').textContent = count;
+  });
+}
+
+// Reveal
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

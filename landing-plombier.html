@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Durand Plomberie — Votre plombier de confiance à Paris</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+:root {
+  --blue: #2563eb;
+  --blue-dark: #1e3a5f;
+  --blue-light: #dbeafe;
+  --yellow: #fbbf24;
+  --dark: #2d3748;
+  --gray: #f7f8fa;
+  --white: #ffffff;
+  --text: #1a202c;
+  --text-muted: #64748b;
+  --radius: 14px;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+  background: var(--white);
+  line-height: 1.6;
+  cursor: none;
+}
+
+/* Bandeau factice */
+.fake-banner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: #ffc107; color: #000; text-align: center;
+  font-family: 'Courier New', monospace; font-size: 12px;
+  padding: 6px; font-weight: 600;
+}
+
+/* Curseur custom */
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9998;
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--blue); pointer-events: none;
+  transition: transform 0.08s ease, opacity 0.2s;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+}
+@media (max-width: 768px) { #cursor { display: none; } body { cursor: auto; } }
+
+/* NAV */
+nav {
+  position: fixed; top: 28px; left: 0; right: 0; z-index: 100;
+  padding: 1rem 3rem; display: flex; align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0); backdrop-filter: blur(0);
+  transition: all 0.3s;
+}
+nav.scrolled {
+  background: rgba(255,255,255,0.95); backdrop-filter: blur(12px);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+}
+.nav-logo { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.2rem; color: var(--white); text-decoration: none; }
+nav.scrolled .nav-logo { color: var(--dark); }
+.nav-links { display: flex; gap: 2rem; list-style: none; }
+.nav-links a { text-decoration: none; color: rgba(255,255,255,0.7); font-size: 0.9rem; font-weight: 500; transition: color 0.2s; }
+nav.scrolled .nav-links a { color: var(--text-muted); }
+.nav-links a:hover { color: var(--white); }
+nav.scrolled .nav-links a:hover { color: var(--dark); }
+.nav-cta {
+  background: var(--blue); color: white; padding: 10px 22px;
+  border-radius: 8px; text-decoration: none; font-weight: 700;
+  font-size: 0.88rem; transition: all 0.2s; border: none; cursor: none;
+}
+.nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.3); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+  padding: 120px 2rem 80px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, var(--blue-dark) 0%, var(--dark) 100%);
+  color: var(--white);
+}
+.hero-bg-anim {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.bubble {
+  position: absolute; border-radius: 50%;
+  background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.1);
+  animation: float linear infinite;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+  padding: 8px 18px; border-radius: 50px; font-size: 0.82rem; font-weight: 600;
+  margin-bottom: 2rem; backdrop-filter: blur(4px);
+}
+.hero-badge-dot { width: 8px; height: 8px; background: var(--yellow); border-radius: 50%; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.hero h1 {
+  font-family: 'Outfit', sans-serif; font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 800; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em;
+}
+.hero-sub { font-size: 1.15rem; color: rgba(255,255,255,0.7); max-width: 500px; margin-bottom: 2.5rem; }
+.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 4rem; }
+.btn-blue { background: var(--blue); color: white; padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 0.95rem; transition: all 0.2s; cursor: none; }
+.btn-blue:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.4); }
+.btn-outline { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.25); padding: 14px 30px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.95rem; transition: all 0.2s; cursor: none; }
+.btn-outline:hover { background: rgba(255,255,255,0.08); }
+.hero-stats { display: flex; gap: 3rem; flex-wrap: wrap; justify-content: center; }
+.stat { text-align: center; }
+.stat-num { font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.stat-num span { color: var(--yellow); }
+.stat-label { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+/* SECTIONS */
+section { padding: 80px 2rem; }
+.section-title {
+  font-family: 'Outfit', sans-serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800; text-align: center; margin-bottom: 0.5rem; letter-spacing: -0.02em;
+}
+.section-sub { text-align: center; color: var(--text-muted); margin-bottom: 3rem; font-size: 1.05rem; }
+
+/* SERVICES */
+.services { background: var(--white); }
+.services-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem; max-width: 1000px; margin: 0 auto;
+}
+.service-card {
+  background: var(--white); border: 1px solid #e2e8f0; border-radius: var(--radius);
+  padding: 2rem; transition: all 0.3s; cursor: none;
+}
+.service-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); border-color: var(--blue); }
+.service-icon { width: 48px; height: 48px; margin-bottom: 1rem; }
+.service-icon svg { width: 100%; height: 100%; }
+.service-card h3 { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+.service-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+/* POURQUOI */
+.why { background: var(--gray); }
+.why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2rem; max-width: 900px; margin: 0 auto; }
+.why-card { text-align: center; padding: 1.5rem; }
+.why-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.why-card h3 { font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+.why-card p { font-size: 0.88rem; color: var(--text-muted); }
+
+/* AVIS */
+.reviews { background: var(--white); }
+.reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+.review-card {
+  background: var(--gray); border-radius: var(--radius); padding: 1.8rem;
+  border: 1px solid #e2e8f0;
+}
+.review-stars { color: var(--yellow); font-size: 1.1rem; margin-bottom: 0.8rem; }
+.review-card p { font-size: 0.92rem; font-style: italic; color: var(--dark); margin-bottom: 1rem; line-height: 1.6; }
+.review-author { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; }
+
+/* CONTACT */
+.contact { background: var(--blue-dark); color: white; }
+.contact .section-title { color: white; }
+.contact .section-sub { color: rgba(255,255,255,0.6); }
+.form-wrap { max-width: 500px; margin: 0 auto; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.3rem; color: rgba(255,255,255,0.7); }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.06); color: white; font-family: 'Inter', sans-serif;
+  font-size: 0.92rem; outline: none; transition: border 0.2s; cursor: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--blue); }
+.form-group textarea { height: 100px; resize: vertical; }
+.form-group select option { background: var(--dark); color: white; }
+.form-submit {
+  width: 100%; padding: 14px; border: none; border-radius: 10px;
+  background: var(--blue); color: white; font-size: 0.95rem; font-weight: 700;
+  font-family: 'Outfit', sans-serif; cursor: none; transition: all 0.2s;
+}
+.form-submit:hover { box-shadow: 0 8px 24px rgba(37,99,235,0.4); transform: translateY(-2px); }
+.form-success {
+  display: none; text-align: center; padding: 2rem;
+  font-family: 'Outfit', sans-serif; font-size: 1.1rem; font-weight: 600;
+}
+
+/* FOOTER */
+footer {
+  background: var(--dark); color: rgba(255,255,255,0.5); text-align: center;
+  padding: 2rem; font-size: 0.82rem;
+}
+footer a { color: var(--yellow); text-decoration: none; }
+
+/* REVEAL */
+.reveal { opacity: 0; transform: translateY(30px); transition: all 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 768px) {
+  nav { padding: 0.8rem 1.5rem; }
+  .nav-links { display: none; }
+  section { padding: 60px 1.5rem; }
+  .hero { padding: 100px 1.5rem 60px; }
+  .hero-stats { gap: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="fake-banner">&#9888;&#65039; Site factice créé par Emilien Bonnefous à des fins de démonstration — non commercialisé</div>
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Durand Plomberie</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">À propos</a></li>
+    <li><a href="#reviews">Avis</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="tel:+33600000000" class="nav-cta">Appeler maintenant</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-anim" id="bubbles"></div>
+  <div class="hero-badge"><div class="hero-badge-dot"></div> Disponible 7j/7 — Paris &amp; banlieue</div>
+  <h1>Votre plombier<br>de confiance à <span style="color:var(--yellow)">Paris</span></h1>
+  <p class="hero-sub">Interventions rapides, devis gratuit, 15 ans d'expérience. Jean-Marc Durand, artisan certifié RGE.</p>
+  <div class="hero-btns">
+    <a href="#contact" class="btn-blue">Demander un devis</a>
+    <a href="#services" class="btn-outline">Voir nos services</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num"><span data-target="15">0</span><span>+</span></div><div class="stat-label">années d'expérience</div></div>
+    <div class="stat"><div class="stat-num"><span data-target="2000">0</span><span>+</span></div><div class="stat-label">clients satisfaits</div></div>
+    <div class="stat"><div class="stat-num"><span data-target="98">0</span><span>%</span></div><div class="stat-label">satisfaction</div></div>
+    <div class="stat"><div class="stat-num"><span data-target="24">0</span><span>h</span></div><div class="stat-label">intervention max</div></div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <h2 class="section-title reveal">Nos interventions</h2>
+  <p class="section-sub reveal">Des solutions professionnelles pour tous vos besoins en plomberie</p>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M12 36V24l12-12 12 12v12"/><rect x="18" y="28" width="12" height="8" rx="1"/><circle cx="24" cy="18" r="3"/></svg></div>
+      <h3>Dépannage urgent</h3>
+      <p>Intervention en moins de 2h sur Paris et proche banlieue. Disponible 7j/7, jours fériés inclus.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M24 6v12M24 18c-4 8-12 10-12 18a12 12 0 0024 0c0-8-8-10-12-18z"/></svg></div>
+      <h3>Fuite &amp; robinetterie</h3>
+      <p>Détection et réparation de fuites, remplacement de robinets, joints et raccords.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><path d="M24 40V24M18 12a6 6 0 0112 0M14 20h20v4H14z"/><path d="M20 24v16M28 24v16"/></svg></div>
+      <h3>Chauffe-eau &amp; chaudière</h3>
+      <p>Installation, entretien et réparation de chauffe-eau et chaudières toutes marques.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><circle cx="24" cy="24" r="14"/><path d="M24 10c4 8 4 12 0 14s-4 6 0 14"/></svg></div>
+      <h3>Débouchage</h3>
+      <p>Débouchage de canalisations, éviers, toilettes et colonnes d'immeuble. Matériel professionnel.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><rect x="8" y="20" width="32" height="18" rx="4"/><path d="M14 20v-6a10 10 0 0120 0v6"/></svg></div>
+      <h3>Rénovation salle de bain</h3>
+      <p>Rénovation complète ou partielle. Conception, plomberie, carrelage, finitions.</p>
+    </div>
+    <div class="service-card reveal">
+      <div class="service-icon"><svg viewBox="0 0 48 48" fill="none" stroke="#2563eb" stroke-width="2.5"><circle cx="24" cy="24" r="14"/><path d="M20 20l8 8M28 20l-8 8"/><circle cx="24" cy="24" r="6"/></svg></div>
+      <h3>Détartrage &amp; entretien</h3>
+      <p>Entretien préventif, détartrage, vérification annuelle de vos installations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- POURQUOI NOUS -->
+<section class="why" id="why">
+  <h2 class="section-title reveal">Pourquoi nous choisir</h2>
+  <p class="section-sub reveal">La tranquillité d'esprit pour votre plomberie</p>
+  <div class="why-grid">
+    <div class="why-card reveal">
+      <div class="why-icon">&#9889;</div>
+      <h3>Réactivité</h3>
+      <p>Intervention en moins de 2 heures sur Paris. Diagnostic rapide et solutions immédiates.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">&#128176;</div>
+      <h3>Transparence</h3>
+      <p>Devis gratuit et détaillé avant toute intervention. Prix annoncé = prix facturé, sans surprise.</p>
+    </div>
+    <div class="why-card reveal">
+      <div class="why-icon">&#128170;</div>
+      <h3>Garantie 2 ans</h3>
+      <p>Toutes nos interventions sont garanties 2 ans pièces et main d'œuvre pour votre sérénité.</p>
+    </div>
+  </div>
+</section>
+
+<!-- AVIS -->
+<section class="reviews" id="reviews">
+  <h2 class="section-title reveal">Ils nous font confiance</h2>
+  <p class="section-sub reveal">+500 avis vérifiés sur Google</p>
+  <div class="reviews-grid">
+    <div class="review-card reveal">
+      <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p>"Fuite d'eau un dimanche soir, Jean-Marc est venu en 30 minutes. Problème réglé en une heure, prix très honnête. Je recommande à 100%."</p>
+      <div class="review-author">Sophie M. — Paris 11e</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p>"Rénovation complète de notre salle de bain. Travail impeccable, respect des délais et du budget. Un artisan comme on en fait plus."</p>
+      <div class="review-author">Thomas D. — Paris 3e</div>
+    </div>
+    <div class="review-card reveal">
+      <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p>"Installation d'un chauffe-eau en urgence. Diagnostic rapide, installation propre le jour même. On garde son numéro précieusement."</p>
+      <div class="review-author">Isabelle L. — Paris 9e</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <h2 class="section-title reveal">Demander un devis gratuit</h2>
+  <p class="section-sub reveal">Réponse sous 24h garantie</p>
+  <div class="form-wrap reveal">
+    <form id="contact-form" onsubmit="return submitForm(event)">
+      <div class="form-group"><label>Nom</label><input type="text" placeholder="Votre nom" required></div>
+      <div class="form-group"><label>Téléphone</label><input type="tel" placeholder="06 00 00 00 00" required></div>
+      <div class="form-group"><label>Type d'intervention</label>
+        <select>
+          <option>Dépannage urgent</option>
+          <option>Fuite / robinetterie</option>
+          <option>Chauffe-eau / chaudière</option>
+          <option>Débouchage</option>
+          <option>Rénovation salle de bain</option>
+          <option>Détartrage / entretien</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Message</label><textarea placeholder="Décrivez votre besoin..."></textarea></div>
+      <button type="submit" class="form-submit">Envoyer ma demande</button>
+    </form>
+    <div class="form-success" id="form-success">&#10003; Merci ! Nous vous rappelons sous 24h.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Durand Plomberie — Jean-Marc Durand — Paris 11e<br>
+  Tél : 06 00 00 00 00 — contact@durand-plomberie.fr</p>
+  <p style="margin-top:0.8rem;color:var(--yellow);">&#9888;&#65039; Site factice — créé par Emilien Bonnefous pour démonstration</p>
+</footer>
+
+<script>
+// Curseur custom
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+
+// Nav scrolled
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// Bulles hero
+const bubblesContainer = document.getElementById('bubbles');
+for (let i = 0; i < 10; i++) {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const size = 30 + Math.random() * 80;
+  b.style.width = size + 'px';
+  b.style.height = size + 'px';
+  b.style.left = Math.random() * 100 + '%';
+  b.style.animationDuration = (12 + Math.random() * 18) + 's';
+  b.style.animationDelay = Math.random() * 10 + 's';
+  bubblesContainer.appendChild(b);
+}
+
+// Scroll reveal
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// CountUp
+const counterObs = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('[data-target]').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const duration = 1500;
+        const start = performance.now();
+        function tick(now) {
+          const p = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(eased * target);
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      });
+      counterObs.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.hero-stats').forEach(el => counterObs.observe(el));
+
+// Form submit
+function submitForm(e) {
+  e.preventDefault();
+  document.getElementById('contact-form').style.display = 'none';
+  document.getElementById('form-success').style.display = 'block';
+  return false;
+}
+</script>
+</body>
+</html>
